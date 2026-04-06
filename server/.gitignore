@@ -1,4 +1,8 @@
-node_modules/
+node_modules
 .env
-uploads/
-*.log
+client/.env
+server/.env
+dist
+build
+.vscode
+uploads
