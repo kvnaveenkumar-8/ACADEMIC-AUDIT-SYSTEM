@@ -9,25 +9,18 @@ const Course = require("../models/Course.model");
 
 const connectDB = async () => {
   await mongoose.connect(process.env.MONGO_URI);
-  console.log("✅ MongoDB Atlas connected for seeding");
+  console.log("MongoDB connected for seeding");
 };
 
 const seed = async () => {
   try {
     await connectDB();
 
-    // Clear database
     await User.deleteMany({});
     await AuditCycle.deleteMany({});
     await Course.deleteMany({});
 
-    console.log("🗑 Old data removed");
-
-    /*
-    =========================
-    CREATE USERS
-    =========================
-    */
+    console.log("Old data removed");
 
     const admin = await User.create({
       name: "System Admin",
@@ -35,7 +28,7 @@ const seed = async () => {
       password: "123456",
       role: "admin",
       department: "Administration",
-      designation: "System Administrator"
+      designation: "System Administrator",
     });
 
     const reviewer = await User.create({
@@ -44,7 +37,7 @@ const seed = async () => {
       password: "123456",
       role: "reviewer",
       department: "Quality Assurance",
-      designation: "Academic Reviewer"
+      designation: "Academic Reviewer",
     });
 
     const faculty1 = await User.create({
@@ -56,7 +49,7 @@ const seed = async () => {
       designation: "Assistant Professor",
       qualification: "PhD",
       experience: "8 Years",
-      specialization: "Data Structures"
+      specialization: "Data Structures",
     });
 
     const faculty2 = await User.create({
@@ -68,18 +61,12 @@ const seed = async () => {
       designation: "Associate Professor",
       qualification: "PhD",
       experience: "12 Years",
-      specialization: "Machine Learning"
+      specialization: "Machine Learning",
     });
 
-    console.log("👥 Users created");
+    console.log("Users created");
 
-    /*
-    =========================
-    CREATE AUDIT CYCLE
-    =========================
-    */
-
-    const auditCycle = await AuditCycle.create({
+    await AuditCycle.create({
       name: "Academic Audit 2025",
       description: "Annual Academic Audit for Teaching Quality",
       startDate: new Date("2025-01-01"),
@@ -87,16 +74,10 @@ const seed = async () => {
       status: "active",
       createdBy: admin._id,
       departments: ["Computer Science"],
-      assignedReviewers: [reviewer._id]
+      assignedReviewers: [reviewer._id],
     });
 
-    console.log("📅 Audit cycle created");
-
-    /*
-    =========================
-    CREATE COURSES
-    =========================
-    */
+    console.log("Audit cycle created");
 
     await Course.create([
       {
@@ -109,7 +90,7 @@ const seed = async () => {
         type: "Theory",
         faculty: faculty1._id,
         studentCount: 60,
-        academicYear: "2024-25"
+        academicYear: "2024-25",
       },
       {
         code: "CS201",
@@ -121,7 +102,7 @@ const seed = async () => {
         type: "Theory",
         faculty: faculty1._id,
         studentCount: 58,
-        academicYear: "2024-25"
+        academicYear: "2024-25",
       },
       {
         code: "CS301",
@@ -133,36 +114,30 @@ const seed = async () => {
         type: "Elective",
         faculty: faculty2._id,
         studentCount: 42,
-        academicYear: "2024-25"
-      }
+        academicYear: "2024-25",
+      },
     ]);
 
-    console.log("📚 Courses created");
+    console.log("Courses created");
+    console.log("\nDATABASE SEEDED SUCCESSFULLY\n");
 
-    console.log("\n✅ DATABASE SEEDED SUCCESSFULLY\n");
-
-    console.log("🔑 LOGIN DETAILS\n");
-
+    console.log("LOGIN DETAILS\n");
     console.log("ADMIN");
     console.log("Email: admin@aams.com");
     console.log("Password: 123456\n");
-
     console.log("FACULTY");
     console.log("Email: faculty1@aams.com");
     console.log("Password: 123456\n");
-
     console.log("FACULTY");
     console.log("Email: faculty2@aams.com");
     console.log("Password: 123456\n");
-
     console.log("REVIEWER");
     console.log("Email: reviewer@aams.com");
     console.log("Password: 123456\n");
 
-    process.exit();
-
+    process.exit(0);
   } catch (err) {
-    console.error("❌ Seeding failed:", err);
+    console.error("Seeding failed:", err);
     process.exit(1);
   }
 };

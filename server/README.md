@@ -1,139 +1,55 @@
-# AAMS Server — Academic Audit Management System API
+# AAMS Server
 
-## Tech Stack
-- **Node.js** + **Express.js**
-- **MongoDB** + **Mongoose**
-- **JWT** Authentication
-- **Multer** for file uploads
-- **express-validator** for input validation
+Express API for the Academic Audit Management System.
 
----
-
-## Setup
+## Scripts
 
 ```bash
-cd aams-server
-npm install
-cp .env.example .env    # fill in your values
-npm run seed            # seed sample data (optional)
-npm run dev             # start with nodemon
+npm start
+npm run dev
+npm run seed
+npm run check
 ```
 
----
+## Environment
 
-## Folder Structure
+Create a local `.env` from `.env.example`:
 
-```
-aams-server/
-├── src/
-│   ├── index.js                    # App entry point
-│   ├── config/
-│   │   ├── db.js                   # MongoDB connection
-│   │   ├── jwt.js                  # Token helpers
-│   │   └── multer.js               # File upload config
-│   ├── models/
-│   │   ├── User.model.js
-│   │   ├── AuditCycle.model.js
-│   │   ├── Course.model.js
-│   │   ├── Submission.model.js
-│   │   └── Review.model.js
-│   ├── controllers/
-│   │   ├── auth.controller.js
-│   │   ├── user.controller.js
-│   │   ├── auditCycle.controller.js
-│   │   ├── submission.controller.js
-│   │   ├── review.controller.js
-│   │   ├── course.controller.js
-│   │   └── report.controller.js
-│   ├── middleware/
-│   │   ├── auth.middleware.js       # protect + authorize
-│   │   ├── errorHandler.js
-│   │   └── validate.middleware.js
-│   ├── routes/
-│   │   ├── auth.routes.js
-│   │   ├── user.routes.js
-│   │   ├── auditCycle.routes.js
-│   │   ├── submission.routes.js
-│   │   ├── review.routes.js
-│   │   ├── course.routes.js
-│   │   └── report.routes.js
-│   └── utils/
-│       ├── seeder.js               # DB seed script
-│       └── response.js             # Response helpers
-├── uploads/                        # Uploaded documents (gitignored)
-├── .env
-├── .env.example
-└── package.json
+```env
+PORT=5000
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster>/<database>?retryWrites=true&w=majority
+JWT_SECRET=replace_with_a_long_random_secret
+JWT_EXPIRE=7d
+NODE_ENV=development
+CLIENT_URL=http://localhost:3000
 ```
 
----
+For Render, set `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRE`, and `CLIENT_URL`.
 
-## API Endpoints
+If more than one frontend origin must call the API, set `CLIENT_URLS` to a comma-separated list.
 
-### Auth
-| Method | Endpoint | Access |
-|--------|----------|--------|
-| POST | `/api/auth/login` | Public |
-| GET | `/api/auth/me` | Private |
-| PUT | `/api/auth/change-password` | Private |
+## Render
 
-### Users
-| Method | Endpoint | Access |
-|--------|----------|--------|
-| GET | `/api/users` | Admin |
-| POST | `/api/users` | Admin |
-| PUT | `/api/users/:id` | Admin |
-| DELETE | `/api/users/:id` | Admin |
-| PATCH | `/api/users/:id/toggle-status` | Admin |
-| PUT | `/api/users/profile` | Faculty/Reviewer |
+The repository root includes `render.yaml`. It deploys this directory as a Node web service using:
 
-### Audit Cycles
-| Method | Endpoint | Access |
-|--------|----------|--------|
-| GET | `/api/audit-cycles` | All |
-| POST | `/api/audit-cycles` | Admin |
-| PUT | `/api/audit-cycles/:id` | Admin |
-| PATCH | `/api/audit-cycles/:id/status` | Admin |
-| DELETE | `/api/audit-cycles/:id` | Admin |
+- Root directory: `server`
+- Build command: `npm ci`
+- Start command: `npm start`
+- Health check path: `/api/health`
 
-### Submissions
-| Method | Endpoint | Access |
-|--------|----------|--------|
-| GET | `/api/submissions` | Role-filtered |
-| POST | `/api/submissions` | Faculty |
-| PUT | `/api/submissions/:id` | Faculty |
-| PATCH | `/api/submissions/:id/assign` | Admin |
-| DELETE | `/api/submissions/:id` | Faculty/Admin |
+## Health Check
 
-### Reviews
-| Method | Endpoint | Access |
-|--------|----------|--------|
-| GET | `/api/reviews` | Admin |
-| GET | `/api/reviews/my` | Reviewer |
-| POST | `/api/reviews` | Reviewer |
-| PUT | `/api/reviews/:id` | Reviewer |
+```text
+GET /api/health
+```
 
-### Courses
-| Method | Endpoint | Access |
-|--------|----------|--------|
-| GET | `/api/courses` | All (filtered by role) |
-| POST | `/api/courses` | Admin |
-| PUT | `/api/courses/:id` | Admin |
-| DELETE | `/api/courses/:id` | Admin |
+## Seed Users
 
-### Reports
-| Method | Endpoint | Access |
-|--------|----------|--------|
-| GET | `/api/reports/admin-dashboard` | Admin |
-| GET | `/api/reports/faculty-dashboard` | Faculty |
-| GET | `/api/reports/reviewer-dashboard` | Reviewer |
-| GET | `/api/reports/compliance/:cycleId` | Admin |
+The seed script creates these demo accounts:
 
----
-
-## Default Seed Credentials
 | Role | Email | Password |
-|------|-------|----------|
-| Admin | admin@aams.edu | password123 |
-| Faculty | alice@aams.edu | password123 |
-| Reviewer | reviewer@aams.edu | password123 |
+| --- | --- | --- |
+| Admin | admin@aams.com | 123456 |
+| Faculty | faculty1@aams.com | 123456 |
+| Faculty | faculty2@aams.com | 123456 |
+| Reviewer | reviewer@aams.com | 123456 |
