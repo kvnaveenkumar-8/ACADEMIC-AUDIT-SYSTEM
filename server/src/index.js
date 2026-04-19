@@ -23,7 +23,7 @@ if (missingEnv.length > 0) {
   process.exit(1);
 }
 
-const defaultClientUrls = ["http://localhost:3000", "http://127.0.0.1:3000"];
+const defaultClientUrls = ["http://localhost:3000", "http://127.0.0.1:3000", "https://academic-audit-system.netlify.app"];
 const configuredClientUrls = [process.env.CLIENT_URL, process.env.CLIENT_URLS]
   .filter(Boolean)
   .flatMap((urls) => urls.split(","))
