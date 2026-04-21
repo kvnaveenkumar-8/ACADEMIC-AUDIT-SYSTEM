@@ -10,16 +10,32 @@ export default function LoginPage() {
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [selectedRole, setSelectedRole] = useState("admin");
 
-  const quickFill = (role) => {
-    const map = {
-      admin: "admin@aams.edu",
-      faculty: "alice@aams.edu",
-      reviewer: "reviewer@aams.edu",
-    };
-    setForm({ email: map[role], password: "password123" });
-    setError("");
+  const themeStyles = {
+    admin: {
+      bg: "from-blue-950 via-slate-900 to-slate-900",
+      header: "from-blue-700 to-blue-900",
+      button: "from-blue-600 to-blue-800 shadow-blue-500/25",
+      ring: "focus:ring-blue-500/20 focus:border-blue-400",
+      activeTab: "bg-blue-600 text-white border-blue-600",
+    },
+    faculty: {
+      bg: "from-emerald-950 via-slate-900 to-slate-900",
+      header: "from-emerald-600 to-emerald-800",
+      button: "from-emerald-600 to-emerald-800 shadow-emerald-500/25",
+      ring: "focus:ring-emerald-500/20 focus:border-emerald-400",
+      activeTab: "bg-emerald-600 text-white border-emerald-600",
+    },
+    reviewer: {
+      bg: "from-purple-950 via-slate-900 to-slate-900",
+      header: "from-purple-700 to-purple-900",
+      button: "from-purple-600 to-purple-800 shadow-purple-500/25",
+      ring: "focus:ring-purple-500/20 focus:border-purple-400",
+      activeTab: "bg-purple-600 text-white border-purple-600",
+    }
   };
+  const theme = themeStyles[selectedRole];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -39,7 +55,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
+    <div className={`min-h-screen bg-gradient-to-br transition-colors duration-500 flex items-center justify-center p-4 ${theme.bg}`}>
       {/* Background dot pattern */}
       <div
         className="absolute inset-0 opacity-5 pointer-events-none"
@@ -50,9 +66,9 @@ export default function LoginPage() {
       />
 
       <div className="w-full max-w-md relative">
-        <div className="bg-white rounded-3xl shadow-2xl overflow-hidden">
+        <div className="bg-white rounded-3xl shadow-2xl overflow-hidden transition-all duration-500">
           {/* Header */}
-          <div className="bg-gradient-to-r from-blue-700 to-blue-900 px-8 py-8 text-white">
+          <div className={`bg-gradient-to-r px-6 md:px-8 py-6 md:py-8 text-white transition-colors duration-500 ${theme.header}`}>
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
                 <GraduationCap size={22} />
@@ -66,19 +82,21 @@ export default function LoginPage() {
             <p className="text-white/70 text-sm mt-1">Sign in to continue to your portal</p>
           </div>
 
-          {/* Quick fill buttons */}
-          <div className="px-8 pt-5 pb-0">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Quick Login (Demo)</p>
+          {/* Role selector tabs */}
+          <div className="px-5 md:px-8 pt-5 pb-0">
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2 transition-colors duration-500">
+              Login As
+            </p>
             <div className="grid grid-cols-3 gap-2">
               {["admin", "faculty", "reviewer"].map((role) => (
                 <button
                   key={role}
                   type="button"
-                  onClick={() => quickFill(role)}
-                  className={`py-1.5 rounded-xl text-xs font-semibold capitalize border transition-all ${
-                    form.email === `${role === "faculty" ? "alice" : role}@aams.edu`
-                      ? "bg-slate-900 text-white border-slate-900"
-                      : "bg-slate-50 text-slate-500 border-slate-200 hover:border-slate-300"
+                  onClick={() => { setSelectedRole(role); setError(""); }}
+                  className={`py-1.5 rounded-xl text-xs font-semibold capitalize border transition-all duration-300 ${
+                    selectedRole === role
+                      ? themeStyles[role].activeTab
+                      : "bg-slate-50 text-slate-500 border-slate-200 hover:border-slate-300 hover:bg-slate-100"
                   }`}
                 >
                   {role}
@@ -88,7 +106,7 @@ export default function LoginPage() {
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="px-8 py-5 space-y-4">
+          <form onSubmit={handleSubmit} className="px-5 md:px-8 py-5 space-y-4">
             {/* Email */}
             <div>
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
@@ -102,7 +120,7 @@ export default function LoginPage() {
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   placeholder="you@aams.edu"
                   required
-                  className="w-full pl-9 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 bg-slate-50"
+                  className={`w-full pl-9 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 transition-colors duration-500 bg-slate-50 ${theme.ring}`}
                 />
               </div>
             </div>
@@ -120,7 +138,7 @@ export default function LoginPage() {
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                   placeholder="Enter your password"
                   required
-                  className="w-full pl-9 pr-11 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 bg-slate-50"
+                  className={`w-full pl-9 pr-11 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 transition-colors duration-500 bg-slate-50 ${theme.ring}`}
                 />
                 <button
                   type="button"
@@ -141,7 +159,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-blue-600 to-blue-800 text-white py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-lg disabled:opacity-60"
+              className={`w-full bg-gradient-to-r text-white py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-lg disabled:opacity-60 duration-500 ${theme.button}`}
             >
               {loading ? (
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

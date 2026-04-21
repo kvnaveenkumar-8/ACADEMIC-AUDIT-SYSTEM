@@ -50,9 +50,9 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className={`w-64 flex flex-col bg-gradient-to-b ${colors.bg} text-white shadow-2xl flex-shrink-0`}>
+    <aside className={`fixed bottom-0 left-0 w-full z-50 flex flex-row md:relative md:w-64 md:flex-col bg-gradient-to-r md:bg-gradient-to-b ${colors.bg} text-white shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] md:shadow-2xl flex-shrink-0`}>
       {/* Logo */}
-      <div className="px-6 py-5 border-b border-white/10">
+      <div className="hidden md:block px-6 py-5 border-b border-white/10">
         <div className="flex items-center gap-3">
           <div className={`w-9 h-9 ${colors.accent} rounded-lg flex items-center justify-center shadow-lg`}>
             <GraduationCap size={20} className="text-white" />
@@ -65,7 +65,7 @@ export default function Sidebar() {
       </div>
 
       {/* User info */}
-      <div className="px-6 py-4 border-b border-white/10">
+      <div className="hidden md:block px-6 py-4 border-b border-white/10">
         <div className="flex items-center gap-3">
           <div className={`w-10 h-10 ${colors.badge} rounded-full flex items-center justify-center font-bold text-sm shadow select-none`}>
             {initials}
@@ -78,35 +78,37 @@ export default function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1">
-        <p className="px-3 text-xs font-semibold text-white/30 uppercase tracking-widest mb-3">Navigation</p>
+      <nav className="flex-1 flex flex-row md:flex-col px-2 md:px-3 py-2 md:py-4 gap-1 md:space-y-1 justify-around md:justify-start items-center md:items-stretch overflow-x-auto">
+        <p className="hidden md:block px-3 text-xs font-semibold text-white/30 uppercase tracking-widest mb-3">Navigation</p>
         {nav.map(({ label, icon: Icon, path }) => (
           <NavLink
             key={path}
             to={path}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all group ${
+              `flex flex-col md:flex-row items-center md:justify-start gap-1 md:gap-3 px-3 py-2 md:py-2.5 rounded-lg text-xs md:text-sm font-medium transition-all group ${
                 isActive
-                  ? `${colors.accent} text-white shadow-lg`
+                  ? `${colors.accent} text-white md:shadow-lg bg-white/10 md:bg-transparent`
                   : "text-white/60 hover:bg-white/10 hover:text-white"
               }`
             }
           >
-            <Icon size={18} />
-            <span className="flex-1">{label}</span>
-            <ChevronRight size={14} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+            <Icon className="w-5 h-5 md:w-[18px] md:h-[18px]" />
+            <span className="hidden md:block flex-1">{label}</span>
+            <span className="md:hidden block text-[9px] mt-0.5 truncate max-w-[60px] text-center">{label}</span>
+            <ChevronRight size={14} className="hidden md:block opacity-0 group-hover:opacity-100 transition-opacity" />
           </NavLink>
         ))}
       </nav>
 
       {/* Logout */}
-      <div className="px-3 py-4 border-t border-white/10">
+      <div className="flex px-2 md:px-3 py-2 md:py-4 border-l md:border-l-0 md:border-t border-white/10 items-center justify-center md:items-stretch">
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium text-white/60 hover:bg-red-500/20 hover:text-red-300 transition-all"
+          className="flex flex-col md:flex-row items-center md:justify-start gap-1 md:gap-3 px-3 py-2 md:py-2.5 rounded-lg text-xs md:text-sm font-medium text-white/60 hover:bg-red-500/20 hover:text-red-300 transition-all flex-1"
         >
-          <LogOut size={18} />
-          <span>Logout</span>
+          <LogOut className="w-5 h-5 md:w-[18px] md:h-[18px]" />
+          <span className="hidden md:inline">Logout</span>
+          <span className="md:hidden block text-[9px] mt-0.5">Logout</span>
         </button>
       </div>
     </aside>

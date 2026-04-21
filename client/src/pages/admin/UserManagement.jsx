@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import TopBar from "../../components/common/TopBar";
 import PageHeader from "../../components/common/PageHeader";
 import Badge from "../../components/common/Badge";
-import { getAllUsers, createUser, toggleUserStatus, deleteUser } from "../../services/user.service";
-import { UserPlus, Search, Pencil, Trash2, RefreshCw, ToggleLeft } from "lucide-react";
+import { getAllUsers, createUser, toggleUserStatus, deleteUser, bulkUploadUsers } from "../../services/user.service";
+import { UserPlus, Search, Pencil, Trash2, RefreshCw, ToggleLeft, Upload } from "lucide-react";
 
 const BLANK_FORM = { name: "", email: "", password: "", role: "faculty", department: "", designation: "" };
 
@@ -16,6 +16,7 @@ export default function UserManagement() {
   const [form, setForm] = useState(BLANK_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
+  const [uploadingCSV, setUploadingCSV] = useState(false);
 
   const fetchUsers = () => {
     setLoading(true);
@@ -70,6 +71,26 @@ export default function UserManagement() {
     }
   };
 
+  const handleBulkUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    setUploadingCSV(true);
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const res = await bulkUploadUsers(formData);
+      alert(res.data.message + (res.data.errors ? "\nErrors:\n" + res.data.errors.join("\n") : ""));
+      fetchUsers();
+    } catch (err) {
+      alert(err.response?.data?.message || "Failed to upload CSV");
+    } finally {
+      setUploadingCSV(false);
+      e.target.value = null;
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50">
       <TopBar />
@@ -85,6 +106,10 @@ export default function UserManagement() {
               >
                 <RefreshCw size={15} />
               </button>
+              <label className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow transition-colors cursor-pointer disabled:opacity-60">
+                <Upload size={16} /> {uploadingCSV ? "Uploading..." : "Bulk Import (CSV)"}
+                <input type="file" accept=".csv" className="hidden" disabled={uploadingCSV} onChange={handleBulkUpload} />
+              </label>
               <button
                 onClick={() => setShowForm(!showForm)}
                 className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow transition-colors"
@@ -99,7 +124,7 @@ export default function UserManagement() {
         {showForm && (
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 mb-5">
             <h3 className="text-sm font-bold text-slate-700 mb-4">New User</h3>
-            <form onSubmit={handleCreate} className="grid grid-cols-2 gap-4">
+            <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
                 { label: "Full Name", key: "name", type: "text" },
                 { label: "Email", key: "email", type: "email" },
@@ -156,8 +181,8 @@ export default function UserManagement() {
         )}
 
         {/* Filters */}
-        <div className="flex items-center gap-3 mb-5">
-          <div className="relative flex-1 max-w-xs">
+        <div className="flex flex-col md:flex-row md:items-center gap-3 mb-5">
+          <div className="relative flex-1 w-full md:max-w-xs">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               value={search}
@@ -166,7 +191,7 @@ export default function UserManagement() {
               className="w-full pl-8 pr-4 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             />
           </div>
-          <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1">
+          <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1 overflow-x-auto w-full md:w-auto">
             {["all", "admin", "faculty", "reviewer"].map((r) => (
               <button
                 key={r}
@@ -182,7 +207,7 @@ export default function UserManagement() {
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-x-auto">
           {loading ? (
             <div className="text-center py-12 text-slate-400 text-sm">Loading users...</div>
           ) : (

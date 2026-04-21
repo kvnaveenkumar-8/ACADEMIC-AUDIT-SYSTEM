@@ -103,7 +103,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Status breakdown row */}
-        <div className="grid grid-cols-4 gap-3 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
           {[
             { label:"Under Review",      value: s.underReview,      bg:"bg-amber-50  border-amber-100  text-amber-600"  },
             { label:"Approved",          value: s.approved,         bg:"bg-emerald-50 border-emerald-100 text-emerald-600" },
